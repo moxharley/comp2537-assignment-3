@@ -124,7 +124,7 @@ function activatePowerup() {
             if (!c.dataset.matched) c.classList.remove('flip');
         });
         locked = false;
-    }, 3000);
+    }, 500);
 }
 
 function startTimer() {
