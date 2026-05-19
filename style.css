@@ -1,0 +1,41 @@
+#cards-grid {
+    display: flex;
+    flex-wrap: wrap;
+    border: 1px solid black;
+    width: 600px;
+    height: 400px;
+    margin: auto;
+}
+
+.pokemon-card {
+    flex-basis: 33.3%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 1s;
+    cursor: pointer;
+}
+
+.flip {
+    transform: rotateY(180deg);
+}
+
+.front-face,
+.back-face {
+    position: absolute;
+    backface-visibility: hidden;
+    top: 0;
+    left: 0;
+    width: 100%;
+}
+
+.front-face {
+    transform: rotateY(180deg);
+}
+
+.back-face {
+    position: relative;
+}
+
+img {
+    width: 100%;
+}
