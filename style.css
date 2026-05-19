@@ -49,3 +49,22 @@
 img {
     width: 100%;
 }
+
+body.dark {
+    background-color: #222;
+    color: white;
+}
+
+body.dark #cards-grid {
+    border-color: white;
+}
+
+@media (max-width: 600px) {
+    #cards-grid {
+        width: 100% !important;
+        height: auto !important;
+    }
+    .pokemon-card {
+        flex-basis: 50%;
+    }
+}

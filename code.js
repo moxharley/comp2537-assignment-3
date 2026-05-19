@@ -187,4 +187,19 @@ function shuffle(arr) {
     return arr;
 }
 
+const themeBtn = document.getElementById('theme-btn');
+
+// persist theme across sessions
+if (localStorage.getItem('theme') === 'dark') {
+    document.body.classList.add('dark');
+    themeBtn.textContent = 'Light Mode';
+}
+
+themeBtn.addEventListener('click', () => {
+    document.body.classList.toggle('dark');
+    const isDark = document.body.classList.contains('dark');
+    themeBtn.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+    localStorage.setItem('theme', isDark ? 'dark' : 'light');
+});
+
 //https://www.youtube.com/watch?v=CYWpWit7pkw
