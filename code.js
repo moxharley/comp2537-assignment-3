@@ -1,52 +1,190 @@
-const cards = document.querySelectorAll('.pokemon-card');
+const DIFFICULTIES = {
+    easy:   { pairs: 2, time: 60 },
+    medium: { pairs: 3, time: 45 },
+    hard:   { pairs: 4, time: 30 },
+};
 
 let firstCard = undefined;
 let secondCard = undefined;
-let locked = false;  // prevent clicking while cards are resetting
+let locked = false;
 let matches = 0;
-const totalPairs = cards.length / 2;
+let totalPairs = 0;
+let clicks = 0;
+let timerInterval = undefined;
+let timeLeft = 0;
+let gameActive = false;
 
-cards.forEach((arg) => {
-    arg.addEventListener('click', () => {
-        if (locked || arg === firstCard) return;  // prevent double-clicking
+const grid = document.getElementById('cards-grid');
+const clicksDisplay = document.getElementById('clicks-display');
+const pairsDisplay = document.getElementById('pairs-display');
+const timerDisplay = document.getElementById('timer-display');
+const startBtn = document.getElementById('start-btn');
+const resetBtn = document.getElementById('reset-btn');
+const powerupBtn = document.getElementById('powerup-btn');
+const difficultySelect = document.getElementById('difficulty');
 
-        arg.classList.toggle('flip');
+startBtn.addEventListener('click', () => startGame());
+resetBtn.addEventListener('click', () => resetGame());
+powerupBtn.addEventListener('click', () => activatePowerup());
 
-        if (!firstCard) {
-            firstCard = arg;
-        } else {
-            secondCard = arg;
-
-            if (firstCard.querySelector("img").src == secondCard.querySelector("img").src) {
-                console.log("match");
-                matches++;
-                firstCard = undefined;
-                secondCard = undefined;
-                if (matches === totalPairs) {
-                    console.log("all pairs matched");
-                    setTimeout(() => resetGame(), 500);  // reset game after a short delay
-                }
-            } else { // cards do not match therefore they reset
-                console.log("no match");
-                locked = true;  // lock the board
-                setTimeout(() => {
-                    firstCard.classList.remove('flip');
-                    secondCard.classList.remove('flip');
-                    firstCard = undefined;
-                    secondCard = undefined;
-                    locked = false;  // unlock after flipping back
-                }, 1000);
-            }
-        }
-    });
-});
-
-function resetGame() {
-    cards.forEach((card) => card.classList.remove('flip'));
+async function startGame() {
+    const difficulty = DIFFICULTIES[difficultySelect.value];
+    totalPairs = difficulty.pairs;
+    timeLeft = difficulty.time;
+    matches = 0;
+    clicks = 0;
     firstCard = undefined;
     secondCard = undefined;
+    locked = true;  // lock while loading
+    gameActive = false;
+
+    clearInterval(timerInterval);
+    updateDisplay();
+    timerDisplay.textContent = `Time: ${timeLeft}`;
+    grid.innerHTML = '<p>Loading...</p>';
+
+    try {
+        // pick random unique pokemon IDs in parallel
+        const ids = getRandomIds(totalPairs, 1, 898);
+        const responses = await Promise.all(ids.map(id => axios.get(`https://pokeapi.co/api/v2/pokemon/${id}`)));
+        const pokemon = responses.map(r => ({ name: r.data.name, img: r.data.sprites.front_default }));
+
+        // duplicate and shuffle
+        const cardData = shuffle([...pokemon, ...pokemon]);
+
+        // build cards
+        grid.innerHTML = '';
+        adjustGrid(totalPairs * 2);
+        cardData.forEach(p => {
+            const card = document.createElement('div');
+            card.classList.add('pokemon-card');
+            card.innerHTML = `
+                <img src="${p.img}" alt="${p.name}" class="front-face"/>
+                <img src="ball.png" alt="Pokeball" class="back-face"/>
+            `;
+            card.addEventListener('click', () => onCardClick(card));
+            grid.appendChild(card);
+        });
+
+        locked = false;
+        gameActive = true;
+        startTimer();
+    } catch (err) {
+        grid.innerHTML = '<p>Error loading Pokémon. Please try again.</p>';
+        console.error(err);
+    }
+}
+
+function onCardClick(card) {
+    if (!gameActive || locked || card === firstCard) return;
+
+    card.classList.add('flip');
+    clicks++;
+    updateDisplay();
+
+    if (!firstCard) {
+        firstCard = card;
+    } else {
+        secondCard = card;
+        locked = true;
+
+        const firstImg = firstCard.querySelector('.front-face').src;
+        const secondImg = secondCard.querySelector('.front-face').src;
+
+        if (firstImg === secondImg) {
+            matches++;
+            updateDisplay();
+            firstCard = undefined;
+            secondCard = undefined;
+            locked = false;
+
+            if (matches === totalPairs) {
+                endGame(true);
+            }
+        } else {
+            setTimeout(() => {
+                firstCard.classList.remove('flip');
+                secondCard.classList.remove('flip');
+                firstCard = undefined;
+                secondCard = undefined;
+                locked = false;
+            }, 1000);
+        }
+    }
+}
+
+function activatePowerup() {
+    if (!gameActive) return;
+    const cards = document.querySelectorAll('.pokemon-card');
+    locked = true;
+    cards.forEach(c => c.classList.add('flip'));
+    setTimeout(() => {
+        cards.forEach(c => {
+            // only flip back unmatched cards (matched ones stay flipped)
+            if (!c.dataset.matched) c.classList.remove('flip');
+        });
+        locked = false;
+    }, 3000);
+}
+
+function startTimer() {
+    clearInterval(timerInterval);
+    timerDisplay.textContent = `Time: ${timeLeft}`;
+    timerInterval = setInterval(() => {
+        timeLeft--;
+        timerDisplay.textContent = `Time: ${timeLeft}`;
+        if (timeLeft <= 0) endGame(false);
+    }, 1000);
+}
+
+function endGame(won) {
+    clearInterval(timerInterval);
+    gameActive = false;
+    locked = true;
+    setTimeout(() => {
+        alert(won ? 'winner' : 'time\'s up');
+    }, 200);
+}
+
+function resetGame() {
+    clearInterval(timerInterval);
+    gameActive = false;
     locked = false;
+    firstCard = undefined;
+    secondCard = undefined;
     matches = 0;
+    clicks = 0;
+    grid.innerHTML = '';
+    timerDisplay.textContent = 'Time: --';
+    updateDisplay();
+}
+
+function updateDisplay() {
+    clicksDisplay.textContent = `Clicks: ${clicks}`;
+    pairsDisplay.textContent = `Pairs Matched: ${matches}`;
+}
+
+function adjustGrid(cardCount) {
+    // 4 cards = 2 cols, 6 = 3 cols, 8 = 4 cols
+    const cols = cardCount / 2;
+    grid.style.width = `${cols * 150}px`;
+    grid.style.height = '300px';
+}
+
+function getRandomIds(count, min, max) {
+    const ids = new Set();
+    while (ids.size < count) {
+        ids.add(Math.floor(Math.random() * (max - min + 1)) + min);
+    }
+    return [...ids];
+}
+
+function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
 }
 
 //https://www.youtube.com/watch?v=CYWpWit7pkw

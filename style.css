@@ -36,6 +36,16 @@
     position: relative;
 }
 
+#header {
+    width: 600px;
+    margin: auto;
+    padding: 8px 0;
+}
+
+#powerup-btn, #start-btn, #reset-btn {
+    margin-left: 8px;
+}
+
 img {
     width: 100%;
 }

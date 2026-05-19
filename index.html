@@ -5,34 +5,29 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pokemon Card</title>
     <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
 </head>
 <body>
-    <div id="cards-grid">
-        <div class="pokemon-card">
-            <img src="387.png" alt = "Turtwig" class="front-face"/>
-            <img src="ball.png" alt = "Pokeball" class="back-face"/>
+    <div id="header">
+        <div>
+            <label>Difficulty:
+                <select id="difficulty">
+                    <option value="easy">Easy (4 cards, 60s)</option>
+                    <option value="medium" selected>Medium (6 cards, 45s)</option>
+                    <option value="hard">Hard (8 cards, 30s)</option>
+                </select>
+            </label>
+            <button id="start-btn">Start</button>
+            <button id="reset-btn">Reset</button>
+            <button id="powerup-btn">👁 Peek (3s)</button>
         </div>
-        <div class="pokemon-card">
-            <img src="390.png" alt="Chimchar" class="front-face"/>
-            <img src="ball.png" alt = "Pokeball" class="back-face"/>
-        </div>
-        <div class="pokemon-card">
-            <img src="393.png" alt="Piplup" class="front-face"/>
-            <img src="ball.png" alt = "Pokeball" class="back-face"/>
-        </div>
-        <div class="pokemon-card">
-            <img src="387.png" alt = "Turtwig" class="front-face"/>
-            <img src="ball.png" alt = "Pokeball" class="back-face"/>
-        </div>
-        <div class="pokemon-card">
-            <img src="390.png" alt="Chimchar" class="front-face"/>
-            <img src="ball.png" alt = "Pokeball" class="back-face"/>
-        </div>
-        <div class="pokemon-card">
-            <img src="393.png" alt="Piplup" class="front-face"/>
-            <img src="ball.png" alt = "Pokeball" class="back-face"/>
+        <div>
+            <span id="clicks-display">Clicks: 0</span> |
+            <span id="pairs-display">Pairs Matched: 0</span> |
+            <span id="timer-display">Time: --</span>
         </div>
     </div>
+    <div id="cards-grid"></div>
 </body>
 <script src="code.js"></script>
 </html>
