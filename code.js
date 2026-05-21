@@ -1,7 +1,7 @@
 const DIFFICULTIES = {
-    easy:   { pairs: 2, time: 60 },
-    medium: { pairs: 3, time: 45 },
-    hard:   { pairs: 4, time: 30 },
+    easy:   { pairs: 3, time: 30, cols: 3 },
+    medium: { pairs: 8, time: 40, cols: 4 },
+    hard:   { pairs: 18, time: 45, cols: 6 },
 };
 
 let firstCard = undefined;
@@ -54,7 +54,7 @@ async function startGame() {
 
         // build cards
         grid.innerHTML = '';
-        adjustGrid(totalPairs * 2);
+        adjustGrid(difficulty.cols);
         cardData.forEach(p => {
             const card = document.createElement('div');
             card.classList.add('pokemon-card');
@@ -93,6 +93,9 @@ function onCardClick(card) {
 
         if (firstImg === secondImg) {
             matches++;
+            timeLeft += 2;
+            timerDisplay.textContent = `Time: ${timeLeft}`;  
+            showToast(); 
             updateDisplay();
             firstCard = undefined;
             secondCard = undefined;
@@ -165,10 +168,10 @@ function updateDisplay() {
 }
 
 function adjustGrid(cardCount) {
-    // 4 cards = 2 cols, 6 = 3 cols, 8 = 4 cols
-    const cols = cardCount / 2;
-    grid.style.width = `${cols * 150}px`;
-    grid.style.height = '300px';
+    grid.style.display = 'grid';
+    grid.style.gridTemplateColumns = `repeat(${DIFFICULTIES[difficultySelect.value].cols}, 1fr)`;
+    grid.style.width = '';
+    grid.style.height = '';
 }
 
 function getRandomIds(count, min, max) {
@@ -201,5 +204,11 @@ themeBtn.addEventListener('click', () => {
     themeBtn.textContent = isDark ? 'Light Mode' : 'Dark Mode';
     localStorage.setItem('theme', isDark ? 'dark' : 'light');
 });
+
+function showToast() {
+    const toast = document.getElementById('toast');
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 1000);
+}
 
 //https://www.youtube.com/watch?v=CYWpWit7pkw

@@ -2,17 +2,16 @@
     display: flex;
     flex-wrap: wrap;
     border: 1px solid black;
-    width: 600px;
-    height: 400px;
     margin: auto;
+    width: fit-content;
 }
 
 .pokemon-card {
-    flex-basis: 33.3%;
     position: relative;
     transform-style: preserve-3d;
     transition: transform 1s;
     cursor: pointer;
+    max-width: 100px;
 }
 
 .flip {
@@ -42,13 +41,73 @@
     padding: 8px 0;
 }
 
-#powerup-btn, #start-btn, #reset-btn {
-    margin-left: 8px;
-}
-
 img {
     width: 100%;
 }
+
+/* buttons — replace the old margin rule */
+button {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: background 0.15s, transform 0.1s;
+    margin-left: 6px;
+}
+button:active { transform: scale(0.97); }
+
+#start-btn {
+    background: #2a2a2a;
+    color: #fff;
+    border-color: #2a2a2a;
+}
+#start-btn:hover { background: #444; border-color: #444; }
+
+#reset-btn {
+    background: #fff;
+    color: #333;
+    border-color: #ddd;
+}
+#reset-btn:hover { background: #f0f0ec; border-color: #bbb; }
+
+#powerup-btn {
+    background: #fff8e6;
+    color: #7a4f00;
+    border-color: #e8c96a;
+}
+#powerup-btn:hover { background: #fef0c0; }
+
+#theme-btn {
+    background: transparent;
+    color: #555;
+    border-color: #ddd;
+}
+#theme-btn:hover { background: #f0f0ec; }
+
+/* nicer select to match */
+#difficulty {
+    appearance: none;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 6px 32px 6px 10px;
+    font-size: 13px;
+    color: #333;
+    cursor: pointer;
+    transition: border-color 0.15s;
+    margin-left: 6px;
+}
+#difficulty:hover { border-color: #aaa; }
+
+/* dark mode adjustments */
+body.dark #reset-btn   { background: #333; color: #eee; border-color: #555; }
+body.dark #theme-btn   { color: #aaa; border-color: #555; }
+body.dark #difficulty  { background-color: #333; color: #eee; border-color: #555; }
 
 body.dark {
     background-color: #222;
@@ -67,4 +126,25 @@ body.dark #cards-grid {
     .pokemon-card {
         flex-basis: 50%;
     }
+}
+
+#toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #2d7a3a;
+    color: #fff;
+    padding: 8px 18px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+    opacity: 0;
+    transition: opacity 0.2s, transform 0.2s;
+    pointer-events: none;
+}
+
+#toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
 }
