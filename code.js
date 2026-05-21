@@ -1,7 +1,7 @@
 const DIFFICULTIES = {
-    easy:   { pairs: 3,  time: 30, cols: 3 },
+    easy:   { pairs: 3,  time: 20, cols: 3 },
     medium: { pairs: 8,  time: 40, cols: 4 },
-    hard:   { pairs: 18, time: 45, cols: 6 },
+    hard:   { pairs: 18, time: 60, cols: 6 },
 };
 
 let firstCard = undefined;
@@ -91,7 +91,7 @@ function onCardClick(card) {
 
         if (firstImg === secondImg) {
             matches++;
-            timeLeft += 2;
+            timeLeft += 3;
             timerDisplay.textContent = `Time: ${timeLeft}`;
             showToast();
             updateDisplay();
