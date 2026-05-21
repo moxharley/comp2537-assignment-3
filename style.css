@@ -148,3 +148,24 @@ body.dark #cards-grid {
     opacity: 1;
     transform: translateX(-50%) translateY(0);
 }
+
+#penalty-toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #7a2d2d;
+    color: #fff;
+    padding: 8px 18px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+    opacity: 0;
+    transition: opacity 0.2s, transform 0.2s;
+    pointer-events: none;
+}
+
+#penalty-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}

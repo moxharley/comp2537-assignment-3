@@ -1,6 +1,6 @@
 const DIFFICULTIES = {
-    easy:   { pairs: 3, time: 30, cols: 3 },
-    medium: { pairs: 8, time: 40, cols: 4 },
+    easy:   { pairs: 3,  time: 30, cols: 3 },
+    medium: { pairs: 8,  time: 40, cols: 4 },
     hard:   { pairs: 18, time: 45, cols: 6 },
 };
 
@@ -27,6 +27,7 @@ startBtn.addEventListener('click', () => startGame());
 resetBtn.addEventListener('click', () => resetGame());
 powerupBtn.addEventListener('click', () => activatePowerup());
 
+// Fetches Pokémon from the API, builds the card grid, and starts the timer.
 async function startGame() {
     const difficulty = DIFFICULTIES[difficultySelect.value];
     totalPairs = difficulty.pairs;
@@ -35,7 +36,7 @@ async function startGame() {
     clicks = 0;
     firstCard = undefined;
     secondCard = undefined;
-    locked = true;  // lock while loading
+    locked = true;
     gameActive = false;
 
     clearInterval(timerInterval);
@@ -44,15 +45,11 @@ async function startGame() {
     grid.innerHTML = '<p>Loading...</p>';
 
     try {
-        // pick random unique pokemon IDs in parallel
         const ids = getRandomIds(totalPairs, 1, 898);
         const responses = await Promise.all(ids.map(id => axios.get(`https://pokeapi.co/api/v2/pokemon/${id}`)));
         const pokemon = responses.map(r => ({ name: r.data.name, img: r.data.sprites.front_default }));
-
-        // duplicate and shuffle
         const cardData = shuffle([...pokemon, ...pokemon]);
 
-        // build cards
         grid.innerHTML = '';
         adjustGrid(difficulty.cols);
         cardData.forEach(p => {
@@ -75,6 +72,7 @@ async function startGame() {
     }
 }
 
+// Handles flipping logic, match detection, and win condition on each card click.
 function onCardClick(card) {
     if (!gameActive || locked || card === firstCard) return;
 
@@ -94,16 +92,16 @@ function onCardClick(card) {
         if (firstImg === secondImg) {
             matches++;
             timeLeft += 2;
-            timerDisplay.textContent = `Time: ${timeLeft}`;  
-            showToast(); 
+            timerDisplay.textContent = `Time: ${timeLeft}`;
+            showToast();
             updateDisplay();
+            firstCard.dataset.matched = 'true';
+            secondCard.dataset.matched = 'true';
             firstCard = undefined;
             secondCard = undefined;
             locked = false;
 
-            if (matches === totalPairs) {
-                endGame(true);
-            }
+            if (matches === totalPairs) endGame(true);
         } else {
             setTimeout(() => {
                 firstCard.classList.remove('flip');
@@ -116,20 +114,22 @@ function onCardClick(card) {
     }
 }
 
+// Briefly reveals all unmatched cards for a short peek.
 function activatePowerup() {
     if (!gameActive) return;
     const cards = document.querySelectorAll('.pokemon-card');
     locked = true;
+    timeLeft = Math.max(0, timeLeft - 3);
+    timerDisplay.textContent = `Time: ${timeLeft}`;
+    showPenaltyToast();
     cards.forEach(c => c.classList.add('flip'));
     setTimeout(() => {
-        cards.forEach(c => {
-            // only flip back unmatched cards (matched ones stay flipped)
-            if (!c.dataset.matched) c.classList.remove('flip');
-        });
+        cards.forEach(c => { if (!c.dataset.matched) c.classList.remove('flip'); });
         locked = false;
     }, 500);
 }
 
+// Starts the countdown timer and triggers endGame when it hits zero.
 function startTimer() {
     clearInterval(timerInterval);
     timerDisplay.textContent = `Time: ${timeLeft}`;
@@ -140,15 +140,15 @@ function startTimer() {
     }, 1000);
 }
 
+// Stops the timer and alerts the player with a win or loss message.
 function endGame(won) {
     clearInterval(timerInterval);
     gameActive = false;
     locked = true;
-    setTimeout(() => {
-        alert(won ? 'winner' : 'time\'s up');
-    }, 200);
+    setTimeout(() => alert(won ? 'Winner!' : "Time's up"), 200);
 }
 
+// Clears the board and resets all state without starting a new game.
 function resetGame() {
     clearInterval(timerInterval);
     gameActive = false;
@@ -162,26 +162,28 @@ function resetGame() {
     updateDisplay();
 }
 
+// Syncs the clicks and pairs-matched counters in the header.
 function updateDisplay() {
     clicksDisplay.textContent = `Clicks: ${clicks}`;
     pairsDisplay.textContent = `Pairs Matched: ${matches}`;
 }
 
-function adjustGrid(cardCount) {
+// Sets the grid to the correct number of columns for the chosen difficulty.
+function adjustGrid(cols) {
     grid.style.display = 'grid';
-    grid.style.gridTemplateColumns = `repeat(${DIFFICULTIES[difficultySelect.value].cols}, 1fr)`;
+    grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
     grid.style.width = '';
     grid.style.height = '';
 }
 
+// Returns a set of unique random Pokémon IDs within the given range.
 function getRandomIds(count, min, max) {
     const ids = new Set();
-    while (ids.size < count) {
-        ids.add(Math.floor(Math.random() * (max - min + 1)) + min);
-    }
+    while (ids.size < count) ids.add(Math.floor(Math.random() * (max - min + 1)) + min);
     return [...ids];
 }
 
+// Fisher-Yates shuffle.
 function shuffle(arr) {
     for (let i = arr.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -190,9 +192,21 @@ function shuffle(arr) {
     return arr;
 }
 
+// Shows a brief "+2 seconds" toast on a successful match.
+function showToast() {
+    const toast = document.getElementById('toast');
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 1000);
+}
+
+function showPenaltyToast() {
+    const toast = document.getElementById('penalty-toast');
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 1000);
+}
+
 const themeBtn = document.getElementById('theme-btn');
 
-// persist theme across sessions
 if (localStorage.getItem('theme') === 'dark') {
     document.body.classList.add('dark');
     themeBtn.textContent = 'Light Mode';
@@ -204,11 +218,3 @@ themeBtn.addEventListener('click', () => {
     themeBtn.textContent = isDark ? 'Light Mode' : 'Dark Mode';
     localStorage.setItem('theme', isDark ? 'dark' : 'light');
 });
-
-function showToast() {
-    const toast = document.getElementById('toast');
-    toast.classList.add('show');
-    setTimeout(() => toast.classList.remove('show'), 1000);
-}
-
-//https://www.youtube.com/watch?v=CYWpWit7pkw
