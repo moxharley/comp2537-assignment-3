@@ -126,7 +126,7 @@ function activatePowerup() {
     setTimeout(() => {
         cards.forEach(c => { if (!c.dataset.matched) c.classList.remove('flip'); });
         locked = false;
-    }, 500);
+    }, 750);
 }
 
 // Starts the countdown timer and triggers endGame when it hits zero.
